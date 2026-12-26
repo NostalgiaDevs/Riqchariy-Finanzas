@@ -128,6 +128,67 @@ def test_debt_ratio_uses_remaining_and_monthly_income(state, balance):
     assert stress_system(state, balance).stress == pytest.approx(0.175)
 
 
+def test_stress_combines_all_four_configurable_weights(state, balance):
+    config = balance.model_dump()
+    config["stress"]["weights"] = {
+        "debt_ratio": 0.4,
+        "no_emergency": 0.3,
+        "recent_late": 0.2,
+        "no_recent_fun": 0.1,
+    }
+    balance = Balance.model_validate(config)
+    state = state.evolve(
+        current_tick=30,
+        savings_emergency="149.99",
+        last_fun_tick=2,
+        loans=[Loan(id="loan", principal="240", remaining="120", last_late_tick=29)],
+    )
+    # Half a month's income in debt; insufficient emergency savings, late and no fun.
+    assert stress_system(state, balance).stress == pytest.approx(0.4 * 0.5 + 0.3 + 0.2 + 0.1)
+
+
+@pytest.mark.parametrize("savings, expected", [("149.99", 0.25), ("150", 0), ("200", 0)])
+def test_emergency_fund_threshold(state, balance, savings, expected):
+    state = state.evolve(savings_emergency=savings, last_fun_tick=0)
+    assert stress_system(state, balance).stress == pytest.approx(expected)
+
+
+def test_expenses_accumulate_shortfall_without_spending_savings(state, balance):
+    state = state.evolve(wallet="0", savings_free="100", unpaid_expenses="10")
+    result = expense_system(state, balance, 1)
+    assert result.wallet == 0
+    assert result.unpaid_expenses == Decimal("15.89")
+    assert result.savings_free == Decimal("100")
+
+
+@pytest.mark.parametrize(
+    "system, args, changed",
+    [
+        (income_system, (7,), {"wallet"}),
+        (expense_system, (1,), {"wallet", "unpaid_expenses"}),
+        (stress_system, (), {"stress"}),
+    ],
+)
+def test_systems_preserve_unrelated_aggregate_fields(state, balance, system, args, changed):
+    state = state.evolve(
+        current_tick=6,
+        savings_goal="30",
+        savings_emergency="20",
+        savings_free="10",
+        loans=[Loan(id="loan", principal="60", remaining="30")],
+        inventory=[InventoryItem(item="comida", bought_at_tick=5)],
+        flags=["tutorial_completed"],
+        pending_events=["event-1"],
+        active_missions=["mission-1"],
+    )
+    before = state.model_dump_json()
+    result = system(state, balance, *args)
+    assert result.model_dump(exclude=changed) == state.model_dump(exclude=changed)
+    assert state.model_dump_json() == before
+    with pytest.raises(ValidationError):
+        result.loans[0].remaining = Decimal("0")
+
+
 def test_pure_immutable_and_deterministic(state, balance):
     before = state.model_dump_json()
     config = balance.model_dump_json()

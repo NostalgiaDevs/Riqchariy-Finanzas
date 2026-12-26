@@ -5,7 +5,7 @@ export type League = 'chaski' | 'qollqa' | 'amauta' | 'apu'
 
 export type JarId = 'meta' | 'emergencias' | 'libre'
 
-/** PROVISIONAL: el contrato solo muestra "banco"; confirmar los otros valores con BE. */
+/** Valores serializados por pacha/adapters.py. */
 export type LoanProduct = 'banco' | 'tienda' | 'prestamista'
 
 export interface Loan {
@@ -37,9 +37,10 @@ export interface Job {
 }
 
 /** Respuesta de GET /pacha/state. */
-export interface PlayerState {
-  version?: number
-  unpaid_expenses?: number
+export interface PlayerEconomy {
+  version: number
+  /** Total acumulado de gastos impagos, en intis. */
+  unpaid_expenses: number
   player_id: string
   wallet: number
   savings: Savings
@@ -61,6 +62,9 @@ export interface PlayerState {
   active_missions: string[]
 }
 
+/** Alias compatible con los consumidores existentes. */
+export type PlayerState = PlayerEconomy
+
 export interface MissionProgress {
   current?: number
   target?: number
@@ -69,7 +73,8 @@ export interface MissionProgress {
 }
 
 export interface DaySummary {
-  unpaid_expenses?: number
+  /** Gastos impagos de este día, no el acumulado. */
+  unpaid_expenses: number
   income: number
   expenses: number
   interest_earned: number
@@ -84,7 +89,7 @@ export interface DaySummary {
 export interface NextDayResponse {
   tick: number
   summary: DaySummary
-  new_state: PlayerState
+  new_state: PlayerEconomy
 }
 
 /**

@@ -2,6 +2,10 @@
 
 Base URL: `{API_URL}/api/v1`
 
+Tipos compartidos y estado de aprobación: [contrato TypeScript](contrato-typescript.md).
+Las rutas futuras descritas aquí todavía pueden carecer de implementación;
+el documento enlazado distingue su disponibilidad actual.
+
 ---
 
 ## Auth
@@ -23,7 +27,8 @@ Registrar nuevo jugador.
 {
   "player_id": "uuid",
   "alias": "valeria_14",
-  "token": "jwt..."
+  "token": "jwt...",
+  "expires_in": 86400
 }
 ```
 
@@ -410,10 +415,7 @@ Estado del servicio. Sin autenticación (fuera del prefijo `/api/v1`).
 ```json
 {
   "status": "ok",
-  "version": "0.1.0-piloto",
-  "db": "connected",
-  "redis": "connected",
-  "uptime_seconds": 3600
+  "version": "0.1.0"
 }
 ```
 
@@ -434,5 +436,5 @@ Estado del servicio. Sin autenticación (fuera del prefijo `/api/v1`).
 - Todos los endpoints requieren `Authorization: Bearer {token}` excepto `/auth/*` y `/health`
 - Respuestas siempre en JSON
 - Fechas en ISO 8601
-- Montos en enteros (intis, sin decimales excepto interés)
+- Montos como números JSON en intis, con céntimos cuando corresponda (Decimal en el dominio).
 - El frontend debe manejar el estado optimistamente y reconciliar con la respuesta del server

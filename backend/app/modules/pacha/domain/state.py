@@ -35,6 +35,8 @@ class InventoryItem(ValueObject):
 
 
 class PlayerEconomy(ValueObject):
+    """Economic aggregate root; nested values are immutable and amounts use Decimal."""
+
     player_id: UUID
     version: int = Field(default=1, ge=1)
     wallet: Money = Decimal("0")

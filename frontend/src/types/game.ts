@@ -53,9 +53,12 @@ export interface GameResultDataMap {
 }
 
 /** Body de POST /games/results. */
-export type GameResultRequest = {
+export type GameResult = {
   [G in GameId]: { game_id: G; data: GameResultDataMap[G] }
 }[GameId]
+
+/** Alias del resultado enviado a POST /games/results. */
+export type GameResultRequest = GameResult
 
 export interface GameResultResponse {
   reward: number

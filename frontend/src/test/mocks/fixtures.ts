@@ -10,6 +10,8 @@ export const DEMO_PASSWORD = 'demo1234'
 export function examplePlayerState(player_id: string): PlayerState {
   return {
     player_id,
+    version: 1,
+    unpaid_expenses: 0,
     wallet: 135,
     savings: {
       meta: { balance: 140, goal_item: 'laptop', goal_target: 900 },
@@ -49,6 +51,8 @@ export function examplePlayerState(player_id: string): PlayerState {
 export function freshPlayerState(player_id: string): PlayerState {
   return {
     player_id,
+    version: 1,
+    unpaid_expenses: 0,
     wallet: 0,
     savings: {
       meta: { balance: 0, goal_item: null, goal_target: 0 },
