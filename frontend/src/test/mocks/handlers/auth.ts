@@ -39,7 +39,7 @@ export const authHandlers = [
     }
     const user = createMockUser(alias, body.password, DEMO_CLASSROOM)
     return HttpResponse.json<RegisterResponse>(
-      { player_id: user.player_id, alias: user.alias, token: tokenFor(user) },
+      { player_id: user.player_id, alias: user.alias, token: tokenFor(user), expires_in: 86400 },
       { status: 201 },
     )
   }),

@@ -10,6 +10,7 @@ import { queryKeys } from '@/core/api/queryKeys'
 import { useAuthStore } from '@/core/store/authStore'
 import { examplePlayerState } from '@/test/mocks/fixtures'
 import { server } from '@/test/server'
+import type { NextDayResponse } from '@/types/api'
 import { HomePage } from './HomePage'
 
 function setup() {
@@ -47,12 +48,13 @@ it('advances with expected_tick, disables duplicate clicks and uses the server s
     http.post(`${API_BASE}/pacha/next-day`, async ({ request }) => {
       requestBody = await request.json()
       await delay(100)
-      return HttpResponse.json({
+      return HttpResponse.json<NextDayResponse>({
         tick: 15,
         new_state: updated,
         summary: {
           income: 0,
           expenses: 11.55,
+          unpaid_expenses: 0,
           interest_earned: 0,
           loan_payments: 0,
           events_triggered: [],

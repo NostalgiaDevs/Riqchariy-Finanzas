@@ -6,19 +6,23 @@ import type {
   ChatRequest,
   ChatResponse,
   DecisionPreviewResponse,
+  DecisionPreviewRequest,
   DecisionRequest,
   DecisionResponse,
   HealthResponse,
   LeaderboardResponse,
+  LeaderboardRequest,
   MissionClaimResponse,
   MissionsResponse,
+  NextDayRequest,
+  NextDayResponse,
+  PlayerStateResponse,
   SavingsTransferRequest,
   SavingsTransferResponse,
   ShopBuyRequest,
   ShopBuyResponse,
   ShopItemsResponse,
 } from '@/types/api'
-import type { NextDayResponse, PlayerState } from '@/types/economy'
 import type { GameResultRequest, GameResultResponse } from '@/types/game'
 import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse } from '@/types/user'
 
@@ -30,15 +34,15 @@ export const authApi = {
 }
 
 export const pachaApi = {
-  getState: (signal?: AbortSignal) => apiRequest<PlayerState>('/pacha/state', { signal }),
+  getState: (signal?: AbortSignal) => apiRequest<PlayerStateResponse>('/pacha/state', { signal }),
   nextDay: (expectedTick: number) =>
     apiRequest<NextDayResponse>('/pacha/next-day', {
       method: 'POST',
-      body: { expected_tick: expectedTick },
+      body: { expected_tick: expectedTick } satisfies NextDayRequest,
     }),
   decide: (body: DecisionRequest) =>
     apiRequest<DecisionResponse>('/pacha/decisions', { method: 'POST', body }),
-  preview: (body: DecisionRequest) =>
+  preview: (body: DecisionPreviewRequest) =>
     apiRequest<DecisionPreviewResponse>('/pacha/decisions/preview', { method: 'POST', body }),
   transferSavings: (body: SavingsTransferRequest) =>
     apiRequest<SavingsTransferResponse>('/pacha/savings/transfer', { method: 'POST', body }),
@@ -55,7 +59,7 @@ export const gamesApi = {
 }
 
 export const leaderboardApi = {
-  get: (params: { limit?: number; sort?: 'score' } = {}) => {
+  get: (params: LeaderboardRequest = {}) => {
     const query = new URLSearchParams({
       limit: String(params.limit ?? 20),
       sort: params.sort ?? 'score',
