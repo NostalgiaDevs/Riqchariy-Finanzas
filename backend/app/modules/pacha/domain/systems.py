@@ -9,6 +9,7 @@ CENT = Decimal("0.01")
 
 
 def income_system(state: PlayerEconomy, balance: Balance, tick: int) -> PlayerEconomy:
+    """Credit the effective weekly wage; tick zero is the unpaid initial state."""
     if tick < 0:
         raise ValueError("tick must be nonnegative")
     income = state.wage_per_period if tick > 0 and tick % balance.ticks.per_week == 0 else 0
@@ -35,6 +36,7 @@ def daily_expenses(balance: Balance, tick: int) -> Decimal:
 
 
 def expense_system(state: PlayerEconomy, balance: Balance, tick: int) -> PlayerEconomy:
+    """Prorate fixed bills daily, recording any shortfall without a negative wallet."""
     due = daily_expenses(balance, tick)
     paid = min(state.wallet, due)
     return state.evolve(
@@ -44,6 +46,11 @@ def expense_system(state: PlayerEconomy, balance: Balance, tick: int) -> PlayerE
 
 
 def stress_system(state: PlayerEconomy, balance: Balance) -> PlayerEconomy:
+    """Weight debt, emergency savings, recent late payments and lack of recent fun.
+
+    Factors and time windows follow docs/PACHA-MOTOR.md. Only stress changes;
+    the caller owns tick advancement and supplies all configuration in memory.
+    """
     debt = sum((loan.remaining for loan in state.loans), Decimal("0"))
     with localcontext() as ctx:
         ctx.prec = 28
